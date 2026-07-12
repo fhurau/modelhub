@@ -58,6 +58,7 @@ ignore = ["E501"]  # black owns line length
 [tool.ruff.lint.per-file-ignores]
 "training/*" = ["T20"]  # CLI scripts may print
 "bench/*" = ["T20"]
+"src/modelhub/api/**" = ["B008"]  # Depends() in defaults is idiomatic FastAPI
 
 [tool.black]
 line-length = 100
