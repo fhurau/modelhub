@@ -15,7 +15,7 @@ AUTH = {"X-API-Key": ADMIN_KEY}
 
 
 async def test_full_promote_then_rollback_cycle(clean_db: None) -> None:  # noqa: F811
-    v1 = await seed(ModelStatus.PRODUCTION, "v1", promoted_at=datetime.now(UTC))
+    await seed(ModelStatus.PRODUCTION, "v1", promoted_at=datetime.now(UTC))
     v2 = await seed(ModelStatus.STAGING, "v2")
 
     async with api_client() as client:
@@ -44,9 +44,9 @@ async def test_full_promote_then_rollback_cycle(clean_db: None) -> None:  # noqa
         assert all(m["metrics"] for m in models)  # registry rows intact
 
         # after rollback the API serves v1 again
-        from .conftest import sample_features
-
         import numpy as np
+
+        from .conftest import sample_features
 
         features = sample_features(np.random.default_rng(3))
         resp = await client.post(
@@ -67,9 +67,7 @@ async def test_admin_endpoints_require_api_key(clean_db: None) -> None:  # noqa:
         assert no_key.status_code == 401
         assert no_key.json()["error_code"] == "unauthorized"
 
-        wrong_key = await client.post(
-            f"/admin/models/{v1}/promote", headers={"X-API-Key": "wrong"}
-        )
+        wrong_key = await client.post(f"/admin/models/{v1}/promote", headers={"X-API-Key": "wrong"})
         assert wrong_key.status_code == 401
 
 

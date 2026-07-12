@@ -77,9 +77,8 @@ async def db_session() -> AsyncIterator[AsyncSession]:
     """Fresh engine per use — safe across pytest-asyncio's per-test event loops."""
     engine = create_async_engine(os.environ["MODELHUB_DATABASE_URL"])
     try:
-        async with async_sessionmaker(engine, expire_on_commit=False)() as session:
-            async with session.begin():
-                yield session
+        async with async_sessionmaker(engine, expire_on_commit=False)() as session, session.begin():
+            yield session
     finally:
         await engine.dispose()
 
@@ -119,7 +118,9 @@ async def seed_model(
 
 
 async def seed_predictions(
-    model_id: uuid.UUID, feature_dicts: list[dict[str, float]], variant: Variant = Variant.PRODUCTION
+    model_id: uuid.UUID,
+    feature_dicts: list[dict[str, float]],
+    variant: Variant = Variant.PRODUCTION,
 ) -> None:
     async with db_session() as session:
         session.add_all(

@@ -1,11 +1,12 @@
 """FastAPI entrypoint: app assembly, lifespan wiring, error format, metrics."""
 
 import asyncio
+import time
 from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from contextlib import asynccontextmanager
 
 import sentry_sdk
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from prometheus_fastapi_instrumentator import Instrumentator
@@ -96,6 +97,23 @@ def create_app() -> FastAPI:
     app.include_router(health.router, tags=["ops"])
 
     Instrumentator().instrument(app).expose(app, endpoint="/metrics", tags=["ops"])
+
+    @app.middleware("http")
+    async def request_logging(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        if request.url.path in ("/metrics", "/health"):  # keep scrape/probe noise out
+            return await call_next(request)
+        started = time.perf_counter()
+        response = await call_next(request)
+        log.info(
+            "request",
+            method=request.method,
+            path=request.url.path,
+            status=response.status_code,
+            duration_ms=round((time.perf_counter() - started) * 1000, 2),
+        )
+        return response
 
     @app.exception_handler(ModelHubError)
     async def modelhub_error_handler(request: Request, exc: ModelHubError) -> JSONResponse:

@@ -42,9 +42,7 @@ async def test_shifted_distribution_triggers_drift_and_sentry(  # noqa: F811
             .all()
         )
     assert metrics, "drift job wrote no metrics"
-    assert all(m.is_drifted for m in metrics), [
-        (m.feature_name, m.psi_score) for m in metrics
-    ]
+    assert all(m.is_drifted for m in metrics), [(m.feature_name, m.psi_score) for m in metrics]
     assert all(m.psi_score > 0.25 for m in metrics)
     assert captured, "no Sentry warning was sent for drifted features"
 

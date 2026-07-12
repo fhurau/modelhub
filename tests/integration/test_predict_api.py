@@ -68,9 +68,7 @@ async def test_predict_with_feature_store_lookup(clean_db: None) -> None:  # noq
 async def test_predict_unknown_entity_returns_error_format(clean_db: None) -> None:  # noqa: F811
     await seed(ModelStatus.PRODUCTION, "v1")
     async with api_client() as client:
-        resp = await client.post(
-            "/predict", json={"user_id": "nobody", "recipe_id": "nothing"}
-        )
+        resp = await client.post("/predict", json={"user_id": "nobody", "recipe_id": "nothing"})
         assert resp.status_code == 404
         body = resp.json()
         assert body["error_code"] == "features_not_found"
@@ -85,7 +83,9 @@ async def test_concurrent_requests_are_micro_batched(clean_db: None) -> None:  #
     payload = {"user_features": user, "recipe_features": recipe}
 
     async with api_client() as client:
-        responses = await asyncio.gather(*(client.post("/predict", json=payload) for _ in range(50)))
+        responses = await asyncio.gather(
+            *(client.post("/predict", json=payload) for _ in range(50))
+        )
         assert all(r.status_code == 200 for r in responses)
         batch_sizes = [r.json()["batch_size"] for r in responses]
         assert max(batch_sizes) >= 2, f"no request was batched: {batch_sizes}"
