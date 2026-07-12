@@ -1,0 +1,73 @@
+name: modelhub
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: modelhub
+      POSTGRES_PASSWORD: modelhub
+      POSTGRES_DB: modelhub
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U modelhub"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    environment:
+      MODELHUB_DATABASE_URL: postgresql+asyncpg://modelhub:modelhub@postgres:5432/modelhub
+      MODELHUB_REDIS_URL: redis://redis:6379/0
+      MODELHUB_ARTIFACT_DIR: /artifacts
+      MODELHUB_ADMIN_API_KEY: ${MODELHUB_ADMIN_API_KEY:-local-dev-admin-key}
+      MODELHUB_SENTRY_DSN: ${MODELHUB_SENTRY_DSN:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      - artifacts:/artifacts
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - api
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    ports:
+      - "3000:3000"
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      - prometheus
+
+volumes:
+  pgdata:
+  artifacts:
