@@ -1,0 +1,9 @@
+# Shell scripts must stay LF or they break on Linux (CI kind deploy, demo)
+*.sh text eol=lf
+*.py text
+*.md text
+*.yml text
+*.yaml text
+*.toml text
+*.tf text
+tests/fixtures/*.joblib binary
