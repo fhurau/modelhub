@@ -17,3 +17,13 @@ RECIPE_FEATURES: tuple[str, ...] = (
 )
 
 FEATURE_NAMES: tuple[str, ...] = USER_FEATURES + RECIPE_FEATURES
+
+
+def assemble_feature_vector(features: dict[str, float]) -> list[float]:
+    """Order a feature dict into the model's input vector; reject missing features."""
+    from modelhub.core.exceptions import InvalidFeaturesError
+
+    missing = [name for name in FEATURE_NAMES if name not in features]
+    if missing:
+        raise InvalidFeaturesError(f"missing required features: {', '.join(missing)}")
+    return [float(features[name]) for name in FEATURE_NAMES]
