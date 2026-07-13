@@ -3,22 +3,22 @@
 ```mermaid
 flowchart LR
     subgraph Offline
-        T[Training Script\ntrain.py]
+        T[Training Script<br/>train.py]
     end
 
     subgraph Registry
-        DB[(PostgreSQL\nmodels, predictions, drift_metrics)]
-        S3[(S3 / local volume\nmodel artifacts)]
+        DB[(PostgreSQL<br/>models, predictions, drift_metrics)]
+        S3[(S3 / local volume<br/>model artifacts)]
     end
 
     subgraph Serving
-        API[FastAPI Service\nECS Fargate + ALB]
-        MB[Micro-Batcher\nasyncio queue]
-        FS[(Redis\nfeature store)]
+        API[FastAPI Service<br/>ECS Fargate + ALB]
+        MB[Micro-Batcher<br/>asyncio queue]
+        FS[(Redis<br/>feature store)]
     end
 
     subgraph Monitoring
-        DR[Drift Monitor\nAPScheduler job]
+        DR[Drift Monitor<br/>APScheduler job]
         Prom[Prometheus]
         Graf[Grafana]
         Sentry[Sentry]
