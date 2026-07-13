@@ -1,5 +1,11 @@
 # ModelHub — Production-Grade ML Model Serving Platform
 
+[![CI](https://github.com/fhurau/modelhub/actions/workflows/ci.yml/badge.svg)](https://github.com/fhurau/modelhub/actions/workflows/ci.yml)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
+[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+[![Checked with mypy](https://img.shields.io/badge/mypy-strict-2a6db2.svg)](https://mypy-lang.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 A model serving platform that treats the model as the easy part and the **serving discipline**
 as the product: versioned model registry, async inference with request micro-batching,
 canary traffic routing, full prediction logging, and scheduled statistical drift detection
@@ -158,3 +164,7 @@ CI/CD, or definition of done, and nothing here ever asks for AWS credentials.
 - [docs/API.md](docs/API.md) — endpoint reference
 - [docs/DRIFT.md](docs/DRIFT.md) — PSI methodology and thresholds
 - [CONTRIBUTING.md](CONTRIBUTING.md) — conventions, pre-commit, how to contribute
+
+## License
+
+Released under the [MIT License](LICENSE).

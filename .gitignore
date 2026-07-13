@@ -28,3 +28,8 @@ infra/terraform/**/.terraform.lock.hcl
 # IDE
 .idea/
 .vscode/
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db
